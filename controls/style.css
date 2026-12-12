@@ -1,0 +1,912 @@
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 8px;
+  box-sizing: border-box;
+  background: #1e1e1e;
+  color: #eee;
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+/* The two main tabs (Grid / Schedules) - only the active one is in flow, and it's the one
+   thing in this flex-column body allowed to grow, so whichever tab is open gets the full
+   remaining window height (that's what lets Pinned/Recent and Schedules make use of a
+   resized/maximized window instead of sitting in a small fixed-height box). */
+.main-tab-pane {
+  display: none;
+  flex: 1;
+  min-height: 0;
+}
+
+.main-tab-pane.active {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#grid-select-row select {
+  background: #333;
+  color: #eee;
+  border: 1px solid #555;
+  border-radius: 4px;
+  padding: 4px 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+button {
+  background: #333;
+  color: #eee;
+  border: 1px solid #555;
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #444;
+}
+
+button.active {
+  background: #4a7dfc;
+  border-color: #4a7dfc;
+}
+
+#tiles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tile-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 6px 8px 6px 4px;
+}
+
+.tile-row input {
+  flex: 1;
+  background: #111;
+  color: #eee;
+  border: 1px solid #444;
+  border-radius: 4px;
+  padding: 4px 6px;
+  min-width: 0;
+}
+
+.icon-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 5px;
+}
+
+.icon-btn svg {
+  width: 100%;
+  height: 100%;
+}
+
+.tile-row .volume-slider {
+  flex: none;
+  width: 70px;
+}
+
+.tile-row .unload-btn {
+  color: #f66;
+  border-color: #633;
+}
+
+.tile-row .unload-btn:hover {
+  background: #522;
+}
+
+.pin-btn.pinned {
+  color: #f7c948;
+  border-color: #7a6420;
+}
+
+.position-icon {
+  flex: none;
+  width: 32px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #888;
+  cursor: grab;
+}
+
+.position-icon:active {
+  cursor: grabbing;
+}
+
+.position-icon svg {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.tile-row.drag-over {
+  border-color: #4a7dfc;
+  background: #1c2740;
+}
+
+.live-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #777;
+}
+
+.live-icon.hidden {
+  visibility: hidden;
+}
+
+.live-icon.live {
+  color: #4caf50;
+}
+
+.live-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+#main-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+}
+
+#tiles {
+  flex: 66 1 0%;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+#side-panel {
+  flex: 34 1 0%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.panel {
+  border: 1px solid #333;
+  border-radius: 4px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-weight: 600;
+  flex: none;
+}
+
+.panel-header button {
+  font-size: 11px;
+  padding: 3px 6px;
+}
+
+.panel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+
+/* Profiles keeps a fixed cap - it's not part of the Pinned/Recent tab group, so it
+   doesn't grow to fill the window. */
+#profiles-list {
+  max-height: 200px;
+}
+
+/* Pinned/Recent share one #lists-panel: it grows to fill whatever's left of #side-panel
+   (see #main-row/#side-panel above), and whichever tab is active fills all of that - the same
+   "only the active thing grows" pattern as .main-tab-pane, just one level deeper. */
+#lists-panel {
+  flex: 1;
+  min-height: 0;
+}
+
+.tab-header {
+  gap: 4px;
+}
+
+.tab-header .tab-btn {
+  flex: 1;
+  font-size: 12px;
+  padding: 4px 6px;
+}
+
+.tab-pane {
+  display: none;
+}
+
+.tab-pane.active {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.inline-form {
+  display: flex;
+  gap: 4px;
+}
+
+.inline-form.hidden {
+  display: none;
+}
+
+.inline-form input {
+  flex: 1;
+  min-width: 0;
+  background: #111;
+  color: #eee;
+  border: 1px solid #444;
+  border-radius: 4px;
+  padding: 4px 6px;
+}
+
+.schedule-form {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.schedule-form #schedule-raw {
+  flex: 1 1 160px;
+}
+
+.schedule-form #schedule-time {
+  flex: none;
+  width: 110px;
+}
+
+.schedule-form #schedule-panel {
+  flex: none;
+  width: 130px;
+}
+
+.day-toggle-row {
+  display: flex;
+  gap: 3px;
+}
+
+.day-toggle-row button {
+  padding: 4px 6px;
+  font-size: 11px;
+}
+
+.tz-label {
+  color: #888;
+  font-size: 11px;
+}
+
+/* Schedules now has its own main tab (see .main-tab-pane), so its panel and list get the
+   same "grow to fill the window" treatment as the tab pane wrapping them. */
+#schedules-panel {
+  flex: 1;
+  min-height: 0;
+}
+
+.schedules-list {
+  flex: 1;
+  min-height: 0;
+}
+
+.profile-row,
+.recent-row,
+.pinned-row,
+.speeddial-row,
+.schedule-row {
+  border: 1px solid #333;
+  border-radius: 4px;
+  padding: 4px;
+  flex: none;
+}
+
+.profile-row .row-main,
+.recent-row .row-main,
+.pinned-row .row-main,
+.speeddial-row .row-main,
+.schedule-row .row-main {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.schedule-row.disabled {
+  opacity: 0.5;
+}
+
+.row-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.row-main button {
+  flex: none;
+  font-size: 11px;
+  padding: 3px 6px;
+}
+
+.row-main button.icon-btn {
+  padding: 5px;
+}
+
+.row-main .delete-btn {
+  color: #f66;
+  border-color: #633;
+}
+
+.row-main .delete-btn:hover {
+  background: #522;
+}
+
+.row-main .pin-btn.pinned {
+  color: #f7c948;
+  border-color: #7a6420;
+}
+
+.position-picker {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.position-picker button {
+  aspect-ratio: 1;
+  padding: 0;
+  min-width: 0;
+}
+
+/* Settings tab */
+#settings-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.setting {
+  flex: none;
+}
+
+.setting-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.setting-controls select,
+.setting-controls input[type="number"] {
+  background: #333;
+  color: #eee;
+  border: 1px solid #555;
+  border-radius: 4px;
+  padding: 4px 6px;
+}
+
+.setting-controls input[type="number"] {
+  width: 56px;
+}
+
+.setting-help {
+  margin: 0;
+  color: #aaa;
+  line-height: 1.4;
+}
+
+.setting-help code {
+  background: #2a2a2a;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+.setting-status {
+  color: #aaa;
+}
+
+.decode-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.decode-badge {
+  border: 1px solid #555;
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+
+.decode-badge.hardware {
+  border-color: #3a7d44;
+  color: #8fd19e;
+}
+
+.decode-badge.software {
+  border-color: #8a6d1f;
+  color: #e6c46a;
+}
+
+.restart-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid #8a6d1f;
+  border-radius: 4px;
+  background: #2e2712;
+  flex: none;
+}
+
+.restart-banner.hidden {
+  display: none;
+}
+
+/* Chat actions strip, opened from a tile row's chat button. Takes a full line of its own
+   inside the (wrapping) tile row. */
+.chat-strip {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 4px;
+  padding-top: 2px;
+}
+
+.chat-strip-picker {
+  flex-basis: 100%;
+  max-width: 110px;
+  margin-top: 2px;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Extensions list in Settings */
+.extension-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.extension-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #333;
+  border-radius: 4px;
+  padding: 4px 6px;
+}
+
+.extension-row .row-label {
+  flex: 1;
+}
+
+.extension-row.error .row-label {
+  color: #e6a06a;
+}
+
+.setting-error {
+  color: #e6a06a;
+}
+
+.setting-help.hidden {
+  display: none;
+}
+
+.shortcut-table {
+  border-collapse: collapse;
+}
+
+.shortcut-table td {
+  padding: 2px 12px 2px 0;
+}
+
+kbd {
+  background: #2a2a2a;
+  border: 1px solid #555;
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  padding: 0 4px;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.profile-num {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #3a2a5c;
+  color: #d6c4ff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.profile-num:empty {
+  visibility: hidden;
+}
+
+/* API key sections in Settings */
+.credential-grid {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 8px;
+  align-items: center;
+}
+
+.credential-grid input {
+  background: #111;
+  color: #eee;
+  border: 1px solid #444;
+  border-radius: 4px;
+  padding: 4px 6px;
+  min-width: 0;
+  font-family: monospace;
+}
+
+.credential-steps {
+  margin: 0;
+  padding-left: 20px;
+  color: #aaa;
+  line-height: 1.5;
+}
+
+.setting-ok {
+  color: #8fd19e;
+}
+
+.row-main .notify-btn.on {
+  color: #f0c34e;
+}
+
+.speeddial-row input {
+  flex: 1;
+  min-width: 0;
+  background: #111;
+  color: #eee;
+  border: 1px solid #444;
+  border-radius: 4px;
+  padding: 3px 6px;
+}
+
+.speeddial-row input.invalid {
+  border-color: #c0563a;
+}
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.dialog.hidden {
+  display: none;
+}
+
+.dialog-box {
+  background: #262626;
+  border: 1px solid #555;
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 240px;
+}
+
+.dialog-title {
+  font-weight: 600;
+}
+
+#pick-panel-picker .position-picker {
+  width: 200px;
+}
+
+.account-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.primary-btn {
+  background: #9147ff;
+  border-color: #9147ff;
+  color: #fff;
+  font-weight: 600;
+}
+
+.primary-btn:hover {
+  background: #772ce8;
+}
+
+.device-code {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  background: #2a2a2a;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.setting details summary {
+  cursor: pointer;
+  color: #bbb;
+  margin: 2px 0 6px;
+}
+
+.credential-keys {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tz-hint {
+  color: #aaa;
+  font-weight: normal;
+}
+
+/* Window tools: layout toggle on the left, grid-wide actions on the right. */
+.row-spacer {
+  flex: 1;
+}
+
+#layout-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#layout-toggle .layout-toggle-arrow {
+  transition: transform 0.15s;
+}
+
+#layout-toggle.open .layout-toggle-arrow {
+  transform: rotate(180deg);
+}
+
+#window-tools-row {
+  position: relative;
+}
+
+/* Floating dropdown under the Layout button, above the panel list. */
+#layout-row {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 92px);
+  gap: 6px;
+  width: min(620px, calc(100vw - 32px));
+  padding: 8px;
+  background: #262626;
+  border: 1px solid #555;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+#layout-row.hidden {
+  display: none;
+}
+
+.layout-thumb {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+}
+
+.layout-thumb svg {
+  width: 100%;
+  height: 100%;
+}
+
+.layout-thumb-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+}
+
+.layout-thumb-btn .layout-thumb {
+  width: 56px;
+  height: 48px;
+}
+
+.layout-thumb-name {
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+  color: #ccc;
+}
+
+.layout-thumb-btn.active .layout-thumb-name {
+  color: #fff;
+}
+
+/* Second line under each panel row (see updateTileDetails). Lines up with the channel box. */
+.tile-details {
+  flex-basis: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 20px;
+  padding-left: 82px;
+  font-size: 12px;
+  color: #aaa;
+}
+
+.tile-details.collapsed {
+  display: none;
+}
+
+/* The ▸ arrow at the start of each panel row that shows/hides its details line. */
+.expand-btn {
+  flex: none;
+  width: 18px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #999;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.expand-btn:hover {
+  background: none;
+  color: #fff;
+}
+
+.expand-btn.expanded {
+  transform: rotate(90deg);
+}
+
+.expand-btn.unavailable {
+  visibility: hidden;
+}
+
+.tile-details-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tile-details-info > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tile-details-dial {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.live-badge {
+  flex: none;
+  background: #e91916;
+  color: #fff;
+  font-weight: 700;
+  font-size: 10px;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.tiny-btn {
+  font-size: 11px;
+  padding: 1px 6px;
+}
+
+/* Help tab: last, pushed to the right end of the main tab row. */
+.help-tab-btn {
+  margin-left: auto;
+}
+
+#help-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.help-topic {
+  flex: none;
+  line-height: 1.5;
+  color: #ccc;
+}
+
+.help-topic summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #eee;
+}
+
+.help-topic p,
+.help-topic ul,
+.help-topic ol {
+  margin: 4px 0;
+}
+
+.help-topic ul,
+.help-topic ol {
+  padding-left: 20px;
+}
+
+.help-topic code {
+  background: #2a2a2a;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+/* Load box / schedule channel box when the input wasn't recognized. */
+.tile-row input.invalid,
+#schedule-raw.invalid {
+  border-color: #c0563a;
+  background: #2a1610;
+}

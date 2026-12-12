@@ -1,0 +1,394 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Stream Grid Controls</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="main-tab-row" class="row">
+    <button class="main-tab-btn active" data-main-tab="grid">Grid</button>
+    <button class="main-tab-btn" data-main-tab="schedules">Schedules</button>
+    <button class="main-tab-btn" data-main-tab="settings">Settings</button>
+    <!-- Keep Help last (and right-aligned) when adding new tabs. -->
+    <button class="main-tab-btn help-tab-btn" data-main-tab="help">Help</button>
+  </div>
+
+  <div id="tab-grid" class="main-tab-pane active">
+    <div id="grid-select-row" class="row">
+      <select id="grid-select"></select>
+      <button id="new-window-btn">New Window</button>
+      <button id="close-window-btn">Close Window</button>
+    </div>
+    <div id="window-tools-row" class="row">
+      <!-- Shows the current layout; opens the layout picker below. -->
+      <button id="layout-toggle" aria-expanded="false" title="Change layout">
+        <span id="layout-toggle-icon" class="layout-thumb"></span>
+        <span id="layout-toggle-label">Layout</span>
+        <span class="layout-toggle-arrow">▾</span>
+      </button>
+      <span class="row-spacer"></span>
+      <button id="mute-all">Mute All</button>
+      <button id="unmute-all">Unmute All</button>
+      <button id="fullscreen">Fullscreen Grid</button>
+      <!-- Floating layout picker, built from the layouts main.js defines. -->
+      <div id="layout-row" class="hidden"></div>
+    </div>
+    <div id="main-row">
+      <div id="tiles"></div>
+      <div id="side-panel">
+        <div class="panel" id="profiles-panel">
+          <div class="panel-header">
+            <span>Profiles</span>
+            <button id="save-profile-btn">Save Current</button>
+          </div>
+          <div id="save-profile-row" class="inline-form hidden">
+            <input id="save-profile-name" placeholder="Profile name" />
+            <button id="save-profile-confirm">Save</button>
+            <button id="save-profile-cancel">Cancel</button>
+          </div>
+          <div id="profiles-list" class="panel-list"></div>
+        </div>
+        <div class="panel" id="lists-panel">
+          <div class="panel-header tab-header">
+            <button class="tab-btn active" data-tab="pinned">Pinned</button>
+            <button class="tab-btn" data-tab="recent">Recent</button>
+            <button class="tab-btn" data-tab="speeddial">Speed dial</button>
+          </div>
+          <div id="pinned-list" class="panel-list tab-pane active"></div>
+          <div id="recent-list" class="panel-list tab-pane"></div>
+          <div id="speeddial-list" class="panel-list tab-pane"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-schedules" class="main-tab-pane">
+    <div class="panel" id="schedules-panel">
+      <div class="panel-header">
+        <span>Schedules <span class="tz-hint">(your local time, <span class="tz-name"></span>)</span></span>
+        <button id="add-schedule-btn">Add Schedule</button>
+      </div>
+      <div id="add-schedule-row" class="inline-form schedule-form hidden">
+        <input id="schedule-raw" placeholder="Channel / URL" />
+        <div id="schedule-days" class="day-toggle-row">
+          <button type="button" data-day="0">Su</button>
+          <button type="button" data-day="1">Mo</button>
+          <button type="button" data-day="2">Tu</button>
+          <button type="button" data-day="3">We</button>
+          <button type="button" data-day="4">Th</button>
+          <button type="button" data-day="5">Fr</button>
+          <button type="button" data-day="6">Sa</button>
+        </div>
+        <input id="schedule-time" type="time" />
+        <span class="tz-label tz-name"></span>
+        <input id="schedule-panel" type="number" min="1" max="9" placeholder="Panel # (optional)" />
+        <button id="schedule-add-confirm">Add</button>
+        <button id="schedule-add-cancel">Cancel</button>
+      </div>
+      <div id="schedules-list" class="panel-list schedules-list"></div>
+    </div>
+  </div>
+
+  <div id="tab-settings" class="main-tab-pane">
+    <div id="settings-scroll">
+      <div id="restart-banner" class="restart-banner hidden">
+        <span>Some changes only fully apply after a restart.</span>
+        <button id="restart-btn">Restart now</button>
+      </div>
+
+      <!-- One section per provider that needs API keys; filled in by renderer.js. -->
+      <div id="credential-sections"></div>
+
+      <section class="panel setting">
+        <div class="panel-header"><span>Default video quality</span></div>
+        <div class="setting-controls">
+          <select id="setting-quality">
+            <option value="auto">Auto (Twitch decides)</option>
+            <option value="1080p">1080p60</option>
+            <option value="720p">720p60</option>
+            <option value="480p">480p</option>
+            <option value="360p">360p</option>
+            <option value="160p">160p</option>
+          </select>
+          <button id="reload-all-btn">Reload all panels</button>
+        </div>
+        <p class="setting-help">
+          Applied each time a panel loads a stream, so already-playing panels change on their next
+          reload. With several panels open, a lower quality saves a lot of bandwidth and CPU, and
+          small panels rarely show the difference. If a channel doesn't offer the exact quality,
+          Twitch picks one automatically. Auto also resets any quality you chose inside a player.
+        </p>
+      </section>
+
+      <section class="panel setting">
+        <div class="panel-header"><span>Extensions</span></div>
+        <div class="setting-controls" id="extension-catalog"></div>
+        <div id="extension-list" class="extension-list"></div>
+        <div class="setting-controls">
+          <button id="add-extension-btn">Add extension folder…</button>
+          <button id="open-extensions-btn">Open extensions folder</button>
+          <button id="reload-all-btn-ext">Reload all panels</button>
+        </div>
+        <p id="extension-message" class="setting-help hidden"></p>
+        <p class="setting-help">
+          Browser extensions run inside every panel and chat window, the same as in a normal
+          browser. 7TV installs the current version from the Chrome Web Store; its settings are in the
+          7TV button that appears in Twitch's top bar. To add a different extension, pick its
+          unzipped folder (the one containing <code>manifest.json</code>). Electron supports most
+          extensions that change pages, but not all of Chrome's extension features, so some may not
+          work fully. Only install extensions you trust: they can read and change the pages they
+          run on, including your Twitch account if you're logged in. Reload panels after
+          adding or removing one.
+        </p>
+      </section>
+
+      <section class="panel setting">
+        <div class="panel-header"><span>Panel list</span></div>
+        <div class="setting-controls">
+          <label><input type="checkbox" id="setting-panel-details" /> Expand stream details by default</label>
+        </div>
+        <p class="setting-help">
+          Click the ▸ arrow at the start of a panel in the Grid tab to show a second line with its live
+          status, uptime, viewer count and game (needs the Twitch connection above), plus its
+          speed-dial number or a button to add it. Turn this on to have every panel's line open.
+        </p>
+      </section>
+
+      <section class="panel setting">
+        <div class="panel-header"><span>Go-live notifications</span></div>
+        <div class="setting-controls">
+          <label><input type="checkbox" id="setting-notifications" /> Notify me when a belled channel goes live</label>
+          <button id="test-notification-btn">Send a test notification</button>
+        </div>
+        <p class="setting-help">
+          Turn the bell on for a channel in the Pinned list to be notified when it goes live; clicking
+          the notification lets you pick a panel for it. Needs the Twitch API keys above (that's how
+          the app knows who's live), and checks once a minute, so a notification can arrive up to about
+          a minute after a stream starts. Channels already live when the app starts don't notify.
+        </p>
+      </section>
+
+      <section class="panel setting">
+        <div class="panel-header"><span>Keyboard shortcuts</span></div>
+        <div class="setting-controls">
+          <label><input type="checkbox" id="setting-hotkeys" /> Enable keyboard shortcuts</label>
+          <label for="setting-hotkey-modifier">Shortcut keys</label>
+          <select id="setting-hotkey-modifier">
+            <option value="ctrl-shift">Ctrl+Shift (recommended)</option>
+            <option value="ctrl-alt">Ctrl+Alt</option>
+          </select>
+        </div>
+        <!-- Filled from SHORTCUTS in renderer.js (shared with the Help tab). -->
+        <table class="shortcut-table"></table>
+        <p class="setting-help">
+          Work whenever one of the app's windows is focused, including while you're clicked into a
+          panel. Panel numbers appear on the grid while a shortcut waits for them; a started
+          shortcut cancels itself after 2 seconds. In the Controls window they act on the grid
+          selected at the top.
+        </p>
+      </section>
+
+      <section class="panel setting">
+        <div class="panel-header"><span>Chat windows</span></div>
+        <div class="setting-controls">
+          <label><input type="checkbox" id="setting-chat-on-top" /> Keep chat windows on top of other windows</label>
+        </div>
+        <p class="setting-help">
+          Applies to chat opened with a panel's chat button → Window. Those windows share the panels'
+          Twitch login and extensions, so you can chat and 7TV works there too.
+        </p>
+      </section>
+
+      <section class="panel setting">
+        <div class="panel-header"><span>Automatic panel reload</span></div>
+        <div class="setting-controls">
+          <label><input type="checkbox" id="setting-autoreload" /> Reload each panel every</label>
+          <input type="number" id="setting-autoreload-hours" min="1" max="48" />
+          <span>hours</span>
+        </div>
+        <p class="setting-help">
+          Stream pages slowly use more memory the longer they run: buffered video, chat history,
+          and player and analytics data that the page never fully frees. Over a long session that
+          adds up, especially across a full grid. Reloading a panel throws all of that away
+          and starts it fresh, at the cost of a few seconds of interruption. Panels are reloaded
+          one at a time, a minute apart, so the whole grid never goes blank at once.
+        </p>
+      </section>
+
+      <section class="panel setting">
+        <div class="panel-header"><span>Cache</span></div>
+        <div class="setting-controls">
+          <label for="setting-cache-limit">Limit</label>
+          <select id="setting-cache-limit">
+            <option value="0">No limit (Chromium decides)</option>
+            <option value="256">256 MB</option>
+            <option value="512">512 MB</option>
+            <option value="1024">1 GB</option>
+            <option value="2048">2 GB</option>
+          </select>
+          <span id="cache-size" class="setting-status"></span>
+          <button id="clear-cache-btn">Clear now</button>
+        </div>
+        <p class="setting-help">
+          Downloaded page files (scripts, images, fonts) kept on disk so pages load faster. Live
+          video itself isn't kept, so a small limit costs very little. Logins and site settings
+          are stored separately and are not affected by clearing the cache.
+        </p>
+      </section>
+
+      <section class="panel setting">
+        <div class="panel-header"><span>Hardware video decoding</span></div>
+        <div id="decode-status" class="decode-status"></div>
+        <p class="setting-help">
+          Decoding video on the graphics card instead of the processor is the biggest single
+          factor in how many panels you can run smoothly. It's used automatically when your
+          system's video driver supports the codec; there's nothing to switch on in the app.
+          Twitch streams use <b>H.264</b>. On Linux, check your VA-API driver lists it
+          (<code>vainfo</code>). Fedora's default Mesa drivers leave H.264 out for patent reasons;
+          with RPM Fusion enabled, <code>sudo dnf swap mesa-va-drivers mesa-va-drivers-freeworld</code>
+          adds it. Restart the app afterwards.
+        </p>
+      </section>
+    </div>
+  </div>
+
+  <div id="tab-help" class="main-tab-pane">
+    <div id="help-scroll">
+      <section class="panel setting">
+        <div class="panel-header"><span>Stream Grid help</span></div>
+        <p class="setting-help">
+          A quick guide to everything in the app. Click a topic to open it. The full README, updates
+          and a place to report problems are on the project page (see About, at the bottom).
+        </p>
+      </section>
+
+      <details class="panel help-topic" open>
+        <summary>Getting started</summary>
+        <ol>
+          <li>Type a Twitch channel name (for example <code>alveus</code>) into a row in the <b>Grid</b> tab and press Enter or click <b>Load</b>. Each row is one panel in the grid window; the little picture at the start of the row shows which one.</li>
+          <li>Pick how the grid is arranged with the <b>Layout</b> button.</li>
+          <li>Panels start muted. Use each row's speaker button and slider, or <b>Mute All</b> / <b>Unmute All</b>.</li>
+          <li>Optional: in <b>Settings</b>, click <b>Connect with Twitch</b> to see who's live, get go-live notifications and stream details.</li>
+          <li>When you like a setup, save it as a <b>Profile</b> so you can bring it back in one click.</li>
+        </ol>
+      </details>
+
+      <details class="panel help-topic">
+        <summary>Loading channels</summary>
+        <p>A load box accepts:</p>
+        <ul>
+          <li>A channel name: <code>alveus</code></li>
+          <li>A channel link: <code>https://www.twitch.tv/alveus</code></li>
+          <li>A past broadcast (VOD) link: <code>https://www.twitch.tv/videos/123456789</code></li>
+          <li>Just a channel's chat: <code>chat:alveus</code></li>
+        </ul>
+        <p>Channels you load appear under <b>Recent</b>. Click the star on a row to <b>Pin</b> a channel; click a name in Pinned or Recent to pick a panel for it.</p>
+      </details>
+
+      <details class="panel help-topic">
+        <summary>Panels and layouts</summary>
+        <ul>
+          <li><b>Layout</b> button: choose an arrangement. Panels are kept in order when switching; extra ones are dropped from the end.</li>
+          <li><b>Swap panels</b>: drag the little layout picture at the start of a row onto another row.</li>
+          <li>Row buttons: load, mute, volume, pin, chat, reload, and <b>✕</b> to empty the panel.</li>
+          <li><b>▸</b> at the start of a row shows live details (uptime, viewers, game) and its speed-dial number.</li>
+          <li><b>New Window</b> opens another grid (for a second monitor); the dropdown chooses which one the Grid tab controls. <b>Fullscreen Grid</b> toggles fullscreen for the selected one.</li>
+          <li>The grid windows have no title bar; they're managed from here. Closing this Controls window quits the app.</li>
+        </ul>
+      </details>
+
+      <details class="panel help-topic">
+        <summary>Profiles</summary>
+        <ul>
+          <li><b>Save Current</b> saves the layout plus each panel's channel, volume and mute state.</li>
+          <li><b>Load</b> brings it back; <b>Update</b> overwrites it with what's on screen now.</li>
+          <li>The <b>★</b> next to a profile makes the app open with it at startup.</li>
+          <li>The number badge is its keyboard shortcut: <span class="mod-combo" data-key="P"></span>, then that number.</li>
+        </ul>
+      </details>
+
+      <details class="panel help-topic">
+        <summary>Speed dial</summary>
+        <p>The <b>Speed dial</b> tab (next to Pinned and Recent) has nine slots. Put channels in them, then press <span class="mod-combo" data-key="C"></span>, the slot number, and a panel number to load one there. A panel's <b>+ Speed dial</b> button (under ▸) adds it to the first free slot.</p>
+      </details>
+
+      <details class="panel help-topic">
+        <summary>Chat</summary>
+        <p>Each row's chat button offers:</p>
+        <ul>
+          <li><b>Show/hide in panel</b>: Twitch's own chat column. Twitch only allows this when the panel is wide enough (about 920 pixels or more); smaller panels show a notice instead.</li>
+          <li><b>Open in panel…</b>: the channel's chat on its own, in another panel.</li>
+          <li><b>Window</b>: chat in its own window (Settings can keep these on top).</li>
+          <li><b>Browser</b>: chat in your normal web browser.</li>
+        </ul>
+        <p>To type in chat, log in to Twitch inside any panel or chat window once; the login is shared by all of them.</p>
+      </details>
+
+      <details class="panel help-topic">
+        <summary>Live status and notifications</summary>
+        <ul>
+          <li>Connect your Twitch account in <b>Settings</b> (or use your own API keys under Advanced). The app only reads public stream info.</li>
+          <li>Live channels get a green camera icon; hover it for the game and uptime.</li>
+          <li>Click the <b>bell</b> next to a Pinned channel to be notified when it goes live. Clicking the notification lets you pick a panel for it.</li>
+          <li>Live status is checked once a minute, so it can take up to a minute to notice a stream starting.</li>
+        </ul>
+      </details>
+
+      <details class="panel help-topic">
+        <summary>Schedules</summary>
+        <p>The <b>Schedules</b> tab loads a channel automatically at a set time on chosen days (your computer's time zone), into the first grid window. If the app wasn't running at that time, it still loads within the next hour; after that, only if the channel is confirmed live.</p>
+      </details>
+
+      <details class="panel help-topic">
+        <summary>Extensions (7TV)</summary>
+        <p>In <b>Settings → Extensions</b>, <b>Install 7TV</b> adds 7TV emotes and features to every panel and chat window; its own settings are under the 7TV button that appears on Twitch. <b>Update 7TV</b> gets the newest version. Other Chrome extensions can be added from their unzipped folder, though not every extension works fully in this app. Click <b>Reload all panels</b> after adding or removing one.</p>
+      </details>
+
+      <details class="panel help-topic">
+        <summary>Keyboard shortcuts</summary>
+        <table class="shortcut-table"></table>
+        <p>They work while any Stream Grid window is focused, including when you're clicked into a panel. Panel numbers appear on the grid while a shortcut is waiting for them. If one does nothing, your desktop may already use that key combination.</p>
+      </details>
+
+      <details class="panel help-topic">
+        <summary>Troubleshooting</summary>
+        <ul>
+          <li><b>Chat won't open in a panel</b>: the panel is too narrow for Twitch's chat. Use a bigger panel, or the chat button's other options.</li>
+          <li><b>Stuttering, or high CPU with many panels</b>: set a lower <b>Default video quality</b> in Settings, then click Reload all panels. Also check <b>Hardware video decoding</b> in Settings: if H.264 shows "CPU", your graphics driver is missing H.264 support (the section explains how to fix it).</li>
+          <li><b>No live icons or notifications</b>: connect your Twitch account in Settings.</li>
+          <li><b>A panel is stuck, blank or frozen</b>: click its reload button. Long sessions slowly use more memory; Settings → Automatic panel reload can refresh panels every few hours.</li>
+          <li><b>An extension misbehaves</b>: click Reload all panels, or remove it in Settings → Extensions.</li>
+        </ul>
+      </details>
+
+      <details class="panel help-topic" open>
+        <summary>About</summary>
+        <p id="about-version" class="setting-help"></p>
+        <div class="setting-controls">
+          <button id="open-repo-btn">Project page (README, updates)</button>
+          <button id="open-issues-btn">Report a problem</button>
+          <button id="copy-sysinfo-btn">Copy system info</button>
+        </div>
+        <p class="setting-help">"Copy system info" copies the app, Electron and operating system versions (nothing personal) to paste into a problem report.</p>
+        <p class="setting-help">Icons by <b>Lucide</b> (lucide.dev), ISC license. 7TV is a separate project by 7tv.app.</p>
+        <p class="setting-help"><b>Made with AI assistance:</b> this project would not be possible without the use of AI assistance (Claude, by Anthropic).</p>
+      </details>
+    </div>
+  </div>
+
+  <!-- Shown when a go-live notification is clicked: pick a panel for that channel. -->
+  <div id="pick-panel-dialog" class="dialog hidden">
+    <div class="dialog-box">
+      <div id="pick-panel-title" class="dialog-title"></div>
+      <div id="pick-panel-picker"></div>
+      <div class="setting-controls">
+        <button id="pick-panel-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="icons.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{
+  "name": "stream-grid-electron",
+  "version": "0.1.0",
+  "description": "Multi-pane grid viewer for Twitch streams",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "start:demo": "electron . --profile=demo",
+    "dist:linux": "electron-builder --linux AppImage",
+    "dist:win": "electron-builder --win"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^43.1.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.1"
+  },
+  "homepage": "https://github.com/betrayed-by-goats/stream-grid",
+  "author": "betrayed-by-goats",
+  "build": {
+    "appId": "io.github.betrayed-by-goats.stream-grid",
+    "productName": "Stream Grid",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "src/**/*",
+      "grid/**/*",
+      "controls/**/*",
+      "build/icon.png",
+      "package.json",
+      "LICENSE",
+      "CREDITS.md"
+    ],
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "AudioVideo",
+      "icon": "build/icon.png",
+      "executableName": "stream-grid",
+      "synopsis": "Watch several Twitch streams at once in a grid",
+      "artifactName": "Stream-Grid-${version}-${arch}.${ext}",
+      "syncDesktopName": true
+    },
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "Stream-Grid-${version}-${arch}-${target}.${ext}"
+    }
+  },
+  "desktopName": "stream-grid.desktop"
+}
