@@ -11,7 +11,7 @@ Get the latest version from the
 
 ### Windows
 
-- **`Stream-Grid-<version>-x64-nsis.exe`**: installer (Start menu shortcut, uninstaller).
+- **`Stream-Grid-<version>-x64-setup.exe`**: installer (Start menu shortcut, uninstaller).
 - **`Stream-Grid-<version>-x64-portable.exe`**: a single file you can run from anywhere, no install.
 
 The app isn't code-signed (signing certificates cost money and display the owner's legal

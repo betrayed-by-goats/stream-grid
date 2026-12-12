@@ -52,8 +52,13 @@
         "portable",
         "nsis"
       ],
-      "icon": "build/icon.png",
-      "artifactName": "Stream-Grid-${version}-${arch}-${target}.${ext}"
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "artifactName": "Stream-Grid-${version}-${arch}-setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "Stream-Grid-${version}-${arch}-portable.${ext}"
     }
   },
   "desktopName": "stream-grid.desktop"
